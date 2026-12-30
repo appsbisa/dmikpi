@@ -1,32 +1,52 @@
 <!doctype html>
 <html lang="id"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>KPI App</title>
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
 <style>
-:root{--g:#065f46;--g2:#022c22;--au:#d4a017;--bg:#f3f6f5;--c:#fff;--t:#10201b;--m:#64748b;--l:#e2e8f0}
-*{box-sizing:border-box;margin:0}body{font:14px/1.5 system-ui,'Segoe UI',sans-serif;background:var(--bg);color:var(--t)}
-aside{position:fixed;inset:0 auto 0 0;width:230px;background:linear-gradient(165deg,var(--g),var(--g2));color:#fff;padding:20px 12px;overflow:auto}
-main{margin-left:230px;padding:24px}
-.brand{text-align:center;margin-bottom:22px}.brand img,.logo{width:64px;height:64px;object-fit:contain;background:#fff;border-radius:16px;padding:5px}
-nav button{display:block;width:100%;text-align:left;background:none;color:#d1fae5;margin:3px 0}nav .on{background:#ffffff1f;color:#fff;box-shadow:inset 3px 0 var(--au)}
-button{font:inherit;border:0;border-radius:10px;padding:9px 14px;background:var(--g);color:#fff;cursor:pointer;font-weight:600}
-.sm{padding:4px 9px;font-size:12px}.alt{background:#e2e8f0;color:#0f172a}.red{background:#b91c1c}
-input,select,textarea{font:inherit;width:100%;padding:9px;border:1px solid var(--l);border-radius:10px;background:#fff}
-label{font-size:12px;color:var(--m);display:block}
-.card{background:var(--c);border-radius:16px;padding:18px;box-shadow:0 4px 18px #0f172a0d;margin-bottom:16px}
-.grid{display:grid;gap:14px;grid-template-columns:repeat(auto-fit,minmax(170px,1fr))}.two{grid-template-columns:repeat(auto-fit,minmax(300px,1fr))}
-.stat b{display:block;font-size:30px;color:var(--g)}.stat{border-top:3px solid var(--au)}
-.bar{height:8px;background:var(--l);border-radius:9px;overflow:hidden;min-width:80px}.bar i{display:block;height:100%;background:linear-gradient(90deg,var(--g),#10b981)}
-.scroll{overflow:auto}table{width:100%;border-collapse:collapse}th,td{padding:10px 8px;text-align:left;border-bottom:1px solid var(--l);vertical-align:top}th{font-size:11px;text-transform:uppercase;color:var(--m)}
-.tag{padding:2px 9px;border-radius:99px;font-size:11px;font-weight:700;white-space:nowrap;background:#e2e8f0}
+:root{--p:#7c22ce;--p2:#4c1d95;--bg:#f2f3f7;--c:#fff;--t:#17202e;--m:#64748b;--l:#e5e7ef;--th:#f3ebfa}
+[data-theme=dark]{--bg:#0f1020;--c:#1a1c31;--t:#e8e9f3;--m:#9ca3bd;--l:#2d3050;--th:#272346;color-scheme:dark}
+*{box-sizing:border-box;margin:0}body{font:14px/1.45 system-ui,'Segoe UI',sans-serif;background:var(--bg);color:var(--t)}a{color:var(--p)}
+aside{position:fixed;inset:0 auto 0 0;width:230px;background:linear-gradient(165deg,var(--p),#2e1065);color:#fff;padding:16px 10px;overflow:auto}
+main{margin-left:230px;padding:20px}.mini aside{width:68px}.mini main{margin-left:68px}.mini aside .tx{display:none}
+.brand{display:flex;gap:10px;align-items:center;margin-bottom:18px}.brand img,.logo{width:52px;height:52px;object-fit:contain;background:#fff;border-radius:14px;padding:4px}
+aside nav button,aside>button{display:flex;gap:12px;align-items:center;width:100%;background:none;margin:3px 0}aside nav button.on{background:#ffffff2b}
+button{font:inherit;border:0;border-radius:10px;padding:8px 13px;background:var(--p);color:#fff;cursor:pointer;font-weight:600}
+.sm{padding:3px 8px;font-size:12px}.alt{background:var(--th);color:var(--t)}.red{background:#dc2626}
+input,select{font:inherit;width:100%;padding:8px 10px;border:1px solid var(--l);border-radius:10px;background:var(--c);color:var(--t)}label{font-size:12px;color:var(--m);display:block}
+.card{background:var(--c);border:1px solid var(--l);border-radius:16px;padding:14px;margin-bottom:14px}.card h3{font-size:15px;margin-bottom:10px}
+.grid{display:grid;gap:12px;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));margin-bottom:14px}.two{grid-template-columns:repeat(auto-fit,minmax(280px,1fr));margin:0}
+.stat{display:flex;gap:12px;align-items:center;text-align:left;background:linear-gradient(110deg,color-mix(in srgb,var(--k) 11%,var(--c)),var(--c));color:var(--t);border-left:5px solid var(--k);border-radius:16px;padding:14px 12px;box-shadow:0 4px 12px #0000000f}
+.stat i{flex:none;width:50px;height:50px;display:grid;place-items:center;border-radius:50%;font-size:20px;color:var(--k);background:color-mix(in srgb,var(--k) 16%,transparent);border:2px solid color-mix(in srgb,var(--k) 35%,transparent)}
+.stat small{display:block;text-transform:uppercase;color:var(--m);font-weight:500}.stat b{font-size:22px}
+.bar{height:7px;background:var(--l);border-radius:9px;overflow:hidden;min-width:70px}.bar i{display:block;height:100%;background:linear-gradient(90deg,var(--p),#a855f7)}
+.pick{cursor:pointer;padding:5px 0}.pick:hover{color:var(--p)}
+.chart{display:flex;align-items:flex-end;gap:5px;height:150px}.chart div{flex:1;text-align:center;font-size:10px;color:var(--m)}.chart i{display:block;background:#f59e0b;border-radius:5px 5px 0 0}
+.donut{width:130px;height:130px;border-radius:50%;margin:0 auto 10px;-webkit-mask:radial-gradient(transparent 52%,#000 53%)}
+.scroll{overflow:auto;max-height:65vh}table{width:100%;border-collapse:collapse;font-size:13px}th,td{padding:5px 9px;text-align:left;border-bottom:1px solid var(--l)}th{position:sticky;top:0;background:var(--th);font-size:11px;white-space:nowrap}tbody tr:nth-child(even){background:#8881000d}
+.tag{padding:1px 8px;border-radius:99px;font-size:11px;font-weight:700;white-space:nowrap;background:#e2e8f0;color:#334155}
 .Tercapai,.Disetujui{background:#d1fae5;color:#065f46}.Sesuai{background:#dbeafe;color:#1e40af}.Perlu,.Menunggu{background:#fef3c7;color:#92400e}.Belum,.Ditolak{background:#fee2e2;color:#991b1b}
-.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-bottom:12px}.row>input,.row>select{width:auto;flex:1;min-width:150px}
-dialog{border:0;border-radius:18px;padding:22px;width:min(460px,94vw);margin:auto}dialog::backdrop{background:#022c2299}dialog label{margin-top:10px}
-.login{min-height:100vh;display:grid;place-items:center;background:linear-gradient(135deg,var(--g),var(--g2));padding:16px}.login form{width:min(360px,100%);text-align:center}.login input{margin:6px 0}
-#load{position:fixed;top:0;left:0;height:3px;width:100%;background:var(--au);display:none;z-index:9}
-@media(max-width:760px){aside{position:static;width:auto;padding:12px}main{margin:0;padding:12px}nav{display:flex;overflow:auto}nav button{white-space:nowrap;text-align:center}.brand{margin-bottom:8px}}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-bottom:10px}.row>input,.row>select{width:auto;flex:1;min-width:130px}.row>h3{margin:0 auto 0 0}
+dialog{border:0;border-radius:18px;padding:20px;width:min(520px,94vw);margin:auto;background:var(--c);color:var(--t)}dialog::backdrop{background:#1e0a3c99}dialog label{margin-top:8px}
+.login{min-height:100vh;display:grid;place-items:center;background:linear-gradient(135deg,var(--p),var(--p2));padding:16px}.login form{width:min(360px,100%);text-align:center}.login input{margin:6px 0}
+#load{position:fixed;top:0;left:0;height:3px;width:100%;background:#f59e0b;display:none;z-index:9}
+header,.bottom,.fab{display:none}
+@media(max-width:760px){aside{display:none}main,.mini main{margin:0;padding:80px 10px 100px}
+header{display:flex;gap:10px;align-items:center;position:fixed;inset:0 0 auto;z-index:5;padding:10px 12px;background:linear-gradient(120deg,var(--p),var(--p2));color:#fff}
+header div{flex:1;min-width:0;line-height:1.3}header button{width:42px;height:42px;background:#ffffff26;border:1px solid #ffffff55}
+.bottom{display:flex;position:fixed;inset:auto 0 0;z-index:5;background:var(--c);border-top:1px solid var(--l);padding:6px 2px}
+.bottom button{flex:1;min-width:0;background:none;color:var(--t);padding:0;font-size:11px}.bottom i{display:grid;place-items:center;width:46px;height:40px;margin:auto;border-radius:13px;font-size:20px;color:var(--k);background:color-mix(in srgb,var(--k) 15%,transparent)}.bottom .on{color:var(--k);font-weight:800}.bottom .on i{border:2px solid var(--k)}
+.fab{display:block;position:fixed;right:14px;bottom:80px;z-index:4;border-radius:30px;padding:13px 20px;box-shadow:0 8px 20px #7c22ce66}
+.grid:not(.two){grid-template-columns:1fr 1fr;gap:9px}.stat{padding:11px 8px;gap:8px}.stat i{width:40px;height:40px;font-size:16px}.stat small{font-size:10px}.stat b{font-size:19px}
+th,td{padding:4px 6px;font-size:11.5px}td:nth-child(2){min-width:150px}}
+@media print{aside,header,.bottom,.fab,.row>:not(h3),.no{display:none!important}main{margin:0!important;padding:0!important}.scroll{max-height:none;overflow:visible}}
 </style></head><body><div id="load"></div><div id="app"></div><dialog id="dlg"></dialog>
 <script>
 const API = 'https://script.google.com/macros/s/AKfycby1d2fiUbtUmQbds8V4DfkxttWKB0QELAUvAlwTsJmQvtqpQBlXfrarN0HCNQyDiH7GNw/exec'; // URL /exec dari Apps Script
 let S, token = sessionStorage.getItem('kpi') || '', view = 'dashboard', tab = 'app';
+let F = {dept:'', wk:'', st:'', prog:'', ps:''};
+const store = (k, v) => { try { if (v === undefined) return localStorage.getItem(k); localStorage.setItem(k, v); } catch (e) {} };
+document.documentElement.dataset.theme = store('theme') || 'light';
+document.body.classList.toggle('mini', store('mini') === '1');
 const $ = s => document.querySelector(s);
 const esc = v => String(v ?? '').replace(/[&<>"']/g, c => `&#${c.charCodeAt(0)};`);
 const tag = s => `<span class="tag ${s.split(' ')[0]}">${s}</span>`;
@@ -74,21 +94,33 @@ const avg = a => { const v = a.filter(k => k.pct !== null); return v.length ? Ma
 
 const views = {
   dashboard() {
-    const K = kpis(), n = s => K.filter(k => k.st === s).length;
+    const K = filtered(), ids = new Set(K.map(k => k.id)), n = s => K.filter(k => k.st === s).length;
+    const log = S.progress.filter(x => ids.has(x.program_id));
+    const year = String(S.settings.tahun);
+    const months = ['Jan','Feb','Mar','Apr','Mei','Jun','Jul','Agu','Sep','Okt','Nov','Des'].map((m, i) => [m, log.filter(x => x.status === 'Disetujui' && x.tanggal.startsWith(year + '-' + String(i + 1).padStart(2, '0'))).length]);
+    const max = Math.max(1, ...months.map(m => m[1]));
+    let at = 0;
+    const slices = STATUS.map(([s, c]) => { const a = at; at += n(s) / (K.length || 1) * 100; return `${c} ${a}% ${at}%`; });
+    const card = (label, val, icon, color, click) => `<button class="stat" style="--k:${color}" onclick="${click}"><i class="fa-solid ${icon}"></i><span><small>${label}</small><b>${val}</b></span></button>`;
     const dept = [...new Set(K.map(k => k.departemen))].sort();
-    return `<div class="grid">${[['Total Program', K.length], ['Rata-rata Capaian', avg(K) + '%'], ['Tercapai', n('Tercapai')], ['Belum Jalan', n('Belum Jalan')], ['Menunggu Persetujuan', S.progress.filter(x => x.status === 'Menunggu').length]].map(c => `<div class="card stat">${c[0]}<b>${c[1]}</b></div>`).join('')}</div>
-    <div class="grid two"><div class="card"><h3>Capaian per Departemen</h3>${dept.map(d => { const a = avg(K.filter(k => k.departemen === d)); return `<p>${esc(d)} <b style="float:right">${a}%</b></p>${bar(a)}`; }).join('')}</div>
-    <div><div class="card"><h3>Status Program</h3>${table(['Status', 'Jumlah'], ['Tercapai', 'Sesuai Target', 'Perlu Perhatian', 'Belum Jalan', 'By Request'].map(s => `<tr><td>${tag(s)}</td><td>${n(s)}</td></tr>`))}</div>
-    <div class="card"><h3>Aktivitas Terbaru</h3>${table(['Tanggal', 'Kegiatan'], [...S.progress].sort((a, b) => b.tanggal.localeCompare(a.tanggal)).slice(0, 6).map(x => `<tr><td>${esc(x.tanggal)}</td><td>${esc(S.programs.find(p => p.id === x.program_id)?.nama)} (+${esc(x.qty)}) ${tag(x.status)}</td></tr>`))}</div></div></div>`;
+    return `<div class="row">${pick('dept', 'Semua departemen', uniq('departemen'))}${pick('wk', 'Semua WK', uniq('wk'))}${pick('st', 'Semua status', STATUS.map(s => s[0]))}${pick('prog', 'Semua program', kpis().map(k => [k.id, k.ref + ' - ' + k.nama]))}<button class="alt" onclick="resetF()"><i class="fa-solid fa-rotate"></i> Reset</button></div>
+    <div class="grid">${card('Total Program', K.length, 'fa-list-check', '#2563eb', "setF('st','')")}${card('Rata-rata Capaian', avg(K) + '%', 'fa-chart-line', '#7c3aed', "go('kpi')")}${STATUS.map(([s, c, i]) => card(s, n(s), i, c, `setF('st','${s}')`)).join('')}${card('Menunggu Setuju', log.filter(x => x.status === 'Menunggu').length, 'fa-hourglass-half', '#ea580c', "F.ps='Menunggu';go('progress')")}</div>
+    <div class="grid two"><div class="card"><h3>Aktivitas Disetujui per Bulan ${esc(year)}</h3><div class="chart">${months.map(([m, v]) => `<div title="${v} aktivitas">${v || ''}<i style="height:${v / max * 110}px"></i>${m}</div>`).join('')}</div></div>
+    <div class="card"><h3>Komposisi Status</h3><div class="donut" style="background:${K.length ? `conic-gradient(${slices})` : 'var(--l)'}"></div><div class="row" style="justify-content:center">${STATUS.map(([s]) => `<span class="pick" onclick="setF('st','${s}')">${tag(s)} ${n(s)}</span>`).join('')}</div></div>
+    <div class="card"><h3>Capaian per Departemen</h3>${dept.map(d => { const a = avg(K.filter(k => k.departemen === d)); return `<div class="pick" data-v="${esc(d)}" onclick="setF('dept',this.dataset.v)">${esc(d)} <b style="float:right">${a}%</b>${bar(a)}</div>`; }).join('')}</div></div>
+    ${panel('Monitoring Program', '', ['Ref','Program','Realisasi','%','Status'], K.map(k => `<tr class="pick" onclick="detail('${esc(k.id)}')"><td>${esc(k.ref)}</td><td>${esc(k.nama)}</td><td>${k.real}/${k.target || '-'}</td><td>${k.pct ?? '-'}${bar(k.pct || 0)}</td><td>${tag(k.st)}</td></tr>`))}`;
   },
   progress() {
-    const rows = [...S.progress].sort((a, b) => b.tanggal.localeCompare(a.tanggal)).map(x => `<tr><td>${esc(x.tanggal)}</td><td>${esc(S.programs.find(p => p.id === x.program_id)?.nama)}<br><small>${esc(x.catatan)}</small></td><td>${esc(x.qty)}</td><td>${esc(x.user)}</td><td>${tag(x.status)}</td><td>
-    ${S.can.input && (S.can.approve || x.status !== 'Disetujui' && x.user === S.me.nama) ? `<button class="sm alt" onclick="editProgress('${esc(x.id)}')">Edit</button>` : ''}
+    const list = [...S.progress].filter(x => !F.ps || x.status === F.ps).sort((a, b) => b.tanggal.localeCompare(a.tanggal));
+    const rows = list.map(x => `<tr><td>${esc(x.tanggal)}</td><td>${esc(S.programs.find(p => p.id === x.program_id)?.nama)}<br><small>${esc(x.catatan)}</small></td><td>${esc(x.qty)}</td><td>${esc(x.user)}</td><td>${tag(x.status)}</td><td class="no" style="white-space:nowrap">
+    ${S.can.input && (S.can.approve || x.status !== 'Disetujui' && x.user === S.me.nama) ? `<button class="sm alt" onclick="editProgress('${esc(x.id)}')">✎</button>` : ''}
     ${S.can.approve && x.status === 'Menunggu' ? `<button class="sm" onclick="send('progressStatus',{id:'${esc(x.id)}',status:'Disetujui'})">✓</button> <button class="sm red" onclick="send('progressStatus',{id:'${esc(x.id)}',status:'Ditolak'})">✕</button>` : ''}</td></tr>`);
-    return `<div class="card"><div class="row">${search()}${S.can.input ? '<button onclick="editProgress()">+ Catat Progress</button>' : ''}<button class="alt" onclick="csv()">Export CSV</button></div>${table(['Tanggal', 'Kegiatan', 'Qty', 'Oleh', 'Status', 'Aksi'], rows)}</div>`;
+    return panel('Data Progress Kegiatan', pick('ps', 'Semua status', ['Menunggu','Disetujui','Ditolak']) + (S.can.input ? '<button onclick="editProgress()">+ Catat</button>' : ''), ['Tanggal','Kegiatan','Qty','Oleh','Status','Aksi'], rows);
   },
   kpi() {
-    return `<div class="card"><div class="row">${search()}${S.can.kpi ? '<button onclick="editProgram()">+ Program</button>' : ''}</div>${table(['Ref', 'Program', 'Realisasi / Target', 'Capaian', 'Status', ''], (S.can.kpi ? [...kpis(), ...S.programs.filter(p => !Number(p.aktif)).map(p => ({...p, real:p.awal, pct:null, st:'Nonaktif'}))] : kpis()).map(k => `<tr><td>${esc(k.ref)}</td><td>${esc(k.nama)}<br><small>WK ${esc(k.wk)} · ${esc(k.departemen)}</small></td><td>${k.real} / ${k.target || '-'} ${esc(k.satuan)}</td><td>${k.pct ?? '-'}%${bar(k.pct || 0)}</td><td>${tag(k.st)}</td><td>${S.can.kpi ? `<button class="sm alt" onclick="editProgram('${esc(k.id)}')">Edit</button>` : ''}</td></tr>`))}</div>`;
+    const off = S.can.kpi && !F.st ? S.programs.filter(p => !Number(p.aktif) && (!F.dept || p.departemen === F.dept)).map(p => ({...p, real:p.awal, pct:null, st:'Nonaktif'})) : [];
+    const rows = [...filtered(), ...off].map(k => `<tr><td>${esc(k.ref)}</td><td>${esc(k.nama)}<br><small>WK ${esc(k.wk)} · ${esc(k.departemen)}</small></td><td>${k.real} / ${k.target || '-'} ${esc(k.satuan)}</td><td>${k.pct ?? '-'}%${bar(k.pct || 0)}</td><td>${tag(k.st)}</td><td class="no">${S.can.kpi ? `<button class="sm alt" onclick="editProgram('${esc(k.id)}')">✎</button>` : ''}</td></tr>`);
+    return panel('Program KPI', pick('dept', 'Semua departemen', uniq('departemen')) + pick('st', 'Semua status', STATUS.map(s => s[0])) + (S.can.kpi ? '<button onclick="editProgram()">+ Program</button>' : ''), ['Ref','Program','Realisasi / Target','Capaian','Status','Aksi'], rows);
   },
   setting() {
     const tabs = {app:'Aplikasi', menu:'Menu & Akses', user:'User & Role', db:'Database'};
@@ -100,15 +132,40 @@ const views = {
     return `<div class="row">${Object.entries(tabs).map(([k, v]) => `<button class="${tab === k ? '' : 'alt'}" onclick="tab='${k}';render()">${v}</button>`).join('')}</div><div class="card">${body}</div>`;
   }
 };
-const search = () => `<input placeholder="Cari…" oninput="for(const r of [...document.querySelectorAll('main tr')].slice(1))r.hidden=!r.textContent.toLowerCase().includes(this.value.toLowerCase())">`;
+const STATUS = [['Tercapai','#16a34a','fa-circle-check'],['Sesuai Target','#0d9488','fa-bullseye'],['Perlu Perhatian','#f59e0b','fa-triangle-exclamation'],['Belum Jalan','#dc2626','fa-circle-pause'],['By Request','#475569','fa-handshake']];
+const filtered = () => kpis().filter(k => (!F.dept || k.departemen === F.dept) && (!F.wk || String(k.wk) === F.wk) && (!F.st || k.st === F.st) && (!F.prog || k.id === F.prog));
+const uniq = f => [...new Set(S.programs.map(p => String(p[f])))].sort();
+const pick = (key, all, list) => `<select onchange="setF('${key}',this.value)"><option value="">${all}</option>${list.map(o => { const [v, x] = Array.isArray(o) ? o : [o, o]; return `<option value="${esc(v)}" ${F[key] === v ? 'selected' : ''}>${esc(x)}</option>`; }).join('')}</select>`;
+const panel = (title, tools, head, rows) => `<div class="card"><div class="row"><h3>${title}</h3><input placeholder="Cari…" oninput="cari(this)">${tools}<button class="alt" onclick="excel(this)"><i class="fa-solid fa-file-excel"></i> Excel</button><button onclick="print()"><i class="fa-solid fa-print"></i> Cetak</button></div><div class="scroll"><table><thead><tr>${head.map(x => `<th${x === 'Aksi' ? ' class="no"' : ''}>${x}</th>`).join('')}</tr></thead><tbody>${rows.join('') || `<tr><td colspan="${head.length}">Belum ada data</td></tr>`}</tbody></table></div></div>`;
+window.cari = el => { for (const r of el.closest('.card').querySelectorAll('tbody tr')) r.hidden = !r.textContent.toLowerCase().includes(el.value.toLowerCase()); };
+window.excel = el => {
+  const rows = [...el.closest('.card').querySelectorAll('tr')].filter(r => !r.hidden).map(r => [...r.cells].filter(c => !c.classList.contains('no')).map(c => c.innerText.trim()));
+  const wb = XLSX.utils.book_new();
+  XLSX.utils.book_append_sheet(wb, XLSX.utils.aoa_to_sheet(rows), 'Data');
+  XLSX.writeFile(wb, 'kpi-' + view + '.xlsx');
+};
+window.setF = (k, v) => { F[k] = v; render(); };
+window.resetF = () => { F = {dept:'', wk:'', st:'', prog:'', ps:''}; render(); };
+window.go = v => { if (S.menus.some(m => m.id === v)) { view = v; render(); scrollTo(0, 0); } };
+window.theme = () => { const d = document.documentElement.dataset; d.theme = d.theme === 'dark' ? 'light' : 'dark'; store('theme', d.theme); };
+window.mini = () => store('mini', document.body.classList.toggle('mini') ? '1' : '0');
+window.detail = id => {
+  const k = kpis().find(x => x.id === id), d = $('#dlg');
+  d.innerHTML = `<h3>${esc(k.nama)}</h3><p>${esc(k.departemen)} · ${k.real}/${k.target || '-'} ${esc(k.satuan)} ${tag(k.st)}</p>${bar(k.pct || 0)}<div class="scroll">${table(['Tanggal','Qty','Catatan','Status'], S.progress.filter(x => x.program_id === id).map(x => `<tr><td>${esc(x.tanggal)}</td><td>${esc(x.qty)}</td><td>${esc(x.catatan)}</td><td>${tag(x.status)}</td></tr>`))}</div><br><button class="alt" onclick="$('#dlg').close()">Tutup</button>`;
+  d.showModal();
+};
 
+const ICONS = {dashboard:['fa-gauge-high','#2563eb'], progress:['fa-clipboard-check','#16a34a'], kpi:['fa-bullseye','#ea580c'], setting:['fa-gear','#0d9488']};
 function render() {
   if (!S.menus.some(m => m.id === view)) view = S.menus[0]?.id;
-  const s = S.settings;
+  const s = S.settings, img = s.logo ? `<img src="${esc(s.logo)}">` : '';
   document.title = s.nama;
-  $('#app').innerHTML = `<aside><div class="brand">${s.logo ? `<img src="${esc(s.logo)}">` : ''}<h3>${esc(s.nama)}</h3><small>${esc(s.instansi)}<br>${esc(s.alamat)}</small></div>
-  <nav>${S.menus.map(m => `<button class="${m.id === view ? 'on' : ''}" onclick="view='${esc(m.id)}';render()">${esc(m.icon)} ${esc(m.label)}</button>`).join('')}<button onclick="send('boot')">🔄 Muat Ulang</button><button onclick="logout()">🚪 Keluar</button></nav></aside>
-  <main><div class="row" style="justify-content:space-between"><h2>${esc(S.menus.find(m => m.id === view)?.label)}</h2><span>${esc(S.me.nama)} ${tag(S.me.role)}</span></div>${view ? views[view]() : ''}</main>`;
+  const nav = S.menus.map(m => `<button class="${m.id === view ? 'on' : ''}" style="--k:${ICONS[m.id][1]}" onclick="go('${esc(m.id)}')"><i class="fa-solid ${ICONS[m.id][0]}"></i><span class="tx">${esc(m.label)}</span></button>`).join('');
+  const btn = (icon, label, fn) => `<button onclick="${fn}" title="${label}"><i class="fa-solid ${icon}"></i><span class="tx">${label}</span></button>`;
+  $('#app').innerHTML = `<header><div class="brand" style="margin:0;flex:none">${img}</div><div><b>${esc(s.nama)}</b><br><small>${esc(s.instansi)}</small></div>${['fa-moon:theme()','fa-rotate:send(\'boot\')','fa-right-from-bracket:logout()'].map(x => `<button onclick="${x.split(':')[1]}"><i class="fa-solid ${x.split(':')[0]}"></i></button>`).join('')}</header>
+  <aside><div class="brand">${img}<div class="tx"><b>${esc(s.nama)}</b><br><small>${esc(s.instansi)}<br>${esc(s.alamat)}</small></div></div>${btn('fa-angles-left', 'Ciutkan', 'mini()')}<nav>${nav}</nav>${btn('fa-moon', 'Gelap / Terang', 'theme()')}${btn('fa-rotate', 'Muat Ulang', "send('boot')")}${btn('fa-right-from-bracket', 'Keluar', 'logout()')}</aside>
+  <main><div class="row"><h3>${esc(S.menus.find(m => m.id === view)?.label)}</h3><span>${esc(S.me.nama)} ${tag(S.me.role)}</span></div>${view ? views[view]() : ''}</main>
+  <nav class="bottom">${nav}</nav>${S.can.input && view !== 'setting' ? '<button class="fab" onclick="editProgress()"><i class="fa-solid fa-plus"></i> Catat</button>' : ''}`;
   const f = $('#appf');
   if (f) f.onsubmit = e => { e.preventDefault(); send('appSave', Object.fromEntries(new FormData(f))); };
 }
@@ -122,7 +179,7 @@ function form(title, action, fields, val) {
   d.querySelector('form').onsubmit = async e => {
     e.preventDefault();
     const b = e.submitter; b.disabled = true;
-    try { await send(action, {id:val.id, ...Object.fromEntries(new FormData(e.target))}); } finally { b.disabled = false; }
+    try { await send(action, {...val, ...Object.fromEntries(new FormData(e.target))}); } finally { b.disabled = false; }
   };
   d.showModal();
 }
@@ -131,7 +188,7 @@ const find = (list, id, def) => list.find(x => x.id === id) || def;
 window.editProgress = id => form('Progress Kegiatan', 'progressSave', [['tanggal', 'Tanggal', 'date'], ['program_id', 'Program', S.programs.filter(p => Number(p.aktif)).map(p => [p.id, p.ref + ' - ' + p.nama])], ['qty', 'Jumlah realisasi (tambahan)', 'number'], ['catatan', 'Catatan']], find(S.progress, id, {tanggal:new Date().toLocaleDateString('sv')}));
 window.editProgram = id => form('Program KPI', 'programSave', [['ref', 'Ref'], ['nama', 'Nama KPI'], ['wk', 'WK', 'number'], ['departemen', 'Departemen'], ['target', 'Target (0 = by request)', 'number'], ['satuan', 'Satuan'], ['awal', 'Realisasi awal', 'number'], ['aktif', 'Aktif', yn]], find(S.programs, id, {aktif:1}));
 window.editUser = id => form('User', 'userSave', [['nama', 'Nama'], ['username', 'Username'], ['password', 'Password (min. 8, kosongkan jika tetap)', 'password'], ['role', 'Role', S.roles], ['aktif', 'Aktif', yn]], find(S.users, id, {aktif:1, role:'staf'}));
-window.editMenu = id => form('Menu', 'menuSave', [['label', 'Label'], ['icon', 'Ikon'], ['urutan', 'Urutan', 'number'], ['tampil', 'Tampil', yn], ['roles', 'Role (pisahkan koma)']], find(S.allMenus, id, {}));
+window.editMenu = id => form('Menu', 'menuSave', [['label', 'Label'], ['urutan', 'Urutan', 'number'], ['tampil', 'Tampil', yn], ['roles', 'Role (pisahkan koma)']], find(S.allMenus, id, {}));
 
 window.setLogo = input => {
   const img = new Image();
@@ -143,13 +200,6 @@ window.setLogo = input => {
     URL.revokeObjectURL(img.src);
   };
   img.src = URL.createObjectURL(input.files[0]);
-};
-window.csv = () => {
-  const q = v => { let s = String(v ?? ''); if (/^[=+\-@]/.test(s)) s = "'" + s; return `"${s.replace(/"/g, '""')}"`; };
-  const rows = [['Tanggal', 'Program', 'Qty', 'Catatan', 'Status', 'Oleh'], ...S.progress.map(x => [x.tanggal, S.programs.find(p => p.id === x.program_id)?.nama, x.qty, x.catatan, x.status, x.user])];
-  const a = document.createElement('a');
-  a.href = URL.createObjectURL(new Blob(['\ufeff' + rows.map(r => r.map(q).join(',')).join('\n')], {type:'text/csv'}));
-  a.download = 'progress-kpi.csv'; a.click();
 };
 token ? send('boot') : login();
 </script></body></html>
